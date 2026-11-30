@@ -76,6 +76,12 @@ MES_RECLASIFICACION = "2024-10"
 # Ventana que se sombrea como referencia visual del choque de la pandemia.
 PANDEMIA = ("2020-03", "2021-06")
 
+# APA 7 pide que el titulo y la nota de cada figura vayan FUERA de la imagen,
+# en el documento. Con False, las figuras salen sin titulo general ni nota al
+# pie; ambos se escriben en el LaTeX con \caption y \notaapa. Con True vuelven
+# los rotulos internos (utiles si una figura se usa sola, fuera del articulo).
+ROTULOS_DENTRO_DE_FIGURA = False
+
 ORDEN_TIPOS = ("corporativo", "grandes", "medianas", "pequenas")
 ETIQUETA_TIPO = {
     "corporativo": "Corporativos",
@@ -303,6 +309,9 @@ def nota_contexto(fig, extra: str = "", marcas: bool = True) -> None:
     posible es creer que el escalon de octubre de 2024 fue un hecho economico
     cuando es un cambio de definicion.
     """
+    # Con la opcion APA el pie va en el articulo y no dentro de la imagen.
+    if not ROTULOS_DENTRO_DE_FIGURA:
+        return
     # Una figura sin banda ni linea no debe anunciarlas: el pie describe lo
     # que se ve, no una plantilla.
     if marcas:
@@ -436,8 +445,9 @@ def figura_1(df: pd.DataFrame) -> None:
     ax2.set_xlim(right=serie["t"].iloc[-1] + pd.Timedelta(days=300))
     ax1.set_xlim(ax2.get_xlim())
     fig.align_ylabels([ax1, ax2])
-    fig.suptitle("El mercado bancario de factoring y descuentos en el Perú, 2018-2025",
-                 fontsize=11, fontweight="bold", color=TINTA, x=0.0, ha="left", y=1.02)
+    if ROTULOS_DENTRO_DE_FIGURA:
+        fig.suptitle("El mercado bancario de factoring y descuentos en el Perú, 2018-2025",
+                     fontsize=11, fontweight="bold", color=TINTA, x=0.0, ha="left", y=1.02)
     fig.tight_layout()
     nota_contexto(fig)
 
@@ -690,10 +700,13 @@ def figura_5(df: pd.DataFrame) -> None:
 
     for ax in ejes[:, 0]:
         ax.set_ylabel("Por ciento anual")
-    fig.suptitle("Dispersión de la tasa de descuento entre bancos\n"
-                 "banda del percentil 10 al 90, línea en la mediana",
-                 fontsize=10, fontweight="bold", color=TINTA, x=0.02, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    if ROTULOS_DENTRO_DE_FIGURA:
+        fig.suptitle("Dispersión de la tasa de descuento entre bancos\n"
+                     "banda del percentil 10 al 90, línea en la mediana",
+                     fontsize=10, fontweight="bold", color=TINTA, x=0.02, ha="left")
+        fig.tight_layout(rect=(0, 0, 1, 0.93))
+    else:
+        fig.tight_layout()
     nota_contexto(fig, "Se usan los percentiles 10 y 90 y no el mínimo y el máximo "
                        "porque con seis a nueve bancos por celda un solo banco "
                        "atípico definiría toda la banda.")
